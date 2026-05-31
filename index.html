@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maria | @pinkguno</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;400;500;700&display=swap');
+    
+    body {
+      background: radial-gradient(circle at top, #451f33 0%, #1e0d16 100%);
+      min-height: 100vh;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      color: white;
+      position: relative;
+      overflow-x: hidden;
+      isolation: isolate;
+    }
+
+    /* ЭКРАН ЗАГРУЗКИ (PRELOADER) */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #1e0d16;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s ease-in-out, visibility 1s;
+    }
+    .preloader-glow {
+      font-size: 3rem;
+      filter: drop-shadow(0 0 15px rgba(255, 153, 187, 0.8));
+      animation: pulseGlowPreloader 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlowPreloader {
+      0% { transform: scale(0.9); opacity: 0.7; filter: drop-shadow(0 0 10px rgba(255, 153, 187, 0.5)); }
+      100% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 25px rgba(255, 153, 187, 1)); }
+    }
+
+    /* КИНЕМАТОГРАФИЧНЫЙ ФОКУС (ОСНОВНОЙ КОНТЕЙНЕР) */
+    #main-content {
+      opacity: 0;
+      filter: blur(15px);
+      transform: scale(1.05);
+      transition: all 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    #main-content.loaded {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 153, 187, 0.4); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 153, 187, 0.7); }
+
+    .bg-glow-1 { position: fixed; width: 600px; height: 600px; background: radial-gradient(circle, rgba(255, 153, 187, 0.15) 0%, rgba(0,0,0,0) 70%); top: -10%; left: -15%; z-index: -1; animation: floatGlow 20s ease-in-out infinite alternate; }
+    .bg-glow-2 { position: fixed; width: 500px; height: 500px; background: radial-gradient(circle, rgba(216, 143, 244, 0.12) 0%, rgba(0,0,0,0) 70%); bottom: -5%; right: -10%; z-index: -1; animation: floatGlow 16s ease-in-out infinite alternate-reverse; }
+
+    @keyframes floatGlow { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 40px) scale(1.1); } }
+
+    .sakura { position: fixed; top: -60px; font-size: 15px; color: #ffccd5; pointer-events: none; z-index: 0; opacity: 0.7; animation: fall linear infinite; text-shadow: 0 0 6px rgba(255, 153, 187, 0.6); }
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+    .glass-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
+
+    .animate-fade-up { opacity: 0; transform: translateY(30px); }
+    #main-content.loaded .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+
+    .avatar-float { animation: floatUpDown 6s ease-in-out infinite; }
+    @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    .avatar-glow { position: absolute; inset: -4px; border-radius: 50%; background: linear-gradient(45deg, #ffa6c9, #d8b4fe); filter: blur(14px); opacity: 0.5; animation: pulseGlow 4s ease-in-out infinite alternate; }
+    @keyframes pulseGlow { 0% { transform: scale(0.97); opacity: 0.4; } 100% { transform: scale(1.03); opacity: 0.6; } }
+
+    .tilt-card { transform-style: preserve-3d; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease; }
+    .tilt-card:hover { transition: transform 0.1s ease-out; z-index: 10; box-shadow: 0 20px 40px -10px rgba(255, 153, 187, 0.2); }
+    .tilt-content { transform: translateZ(25px); }
+
+    #toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(69, 31, 51, 0.9); border: 1px solid rgba(255, 204, 213, 0.3); backdrop-filter: blur(12px); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; z-index: 100; }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after { content: ''; position: absolute; top: -50%; left: -60%; width: 30%; height: 200%; background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 100%); transform: rotate(30deg); animation: shimmerEffect 9s infinite; }
+    @keyframes shimmerEffect { 0% { left: -60%; } 12% { left: 130%; } 100% { left: 130%; } }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-6 relative min-h-screen">
+
+  <!-- Экран Загрузки -->
+  <div id="preloader">
+    <div class="preloader-glow">🌸</div>
+    <div class="text-pink-300/60 text-xs tracking-[0.3em] uppercase mt-4 animate-pulse" id="loadingText" data-i18n="loading">Загрузка</div>
+  </div>
+
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+  <div id="sakuraContainer"></div>
+
+  <!-- Уведомление -->
+  <div id="toast" class="flex items-center gap-3 px-6 py-3.5 rounded-full text-pink-100 text-sm shadow-lg">
+    <span class="text-lg">🌸</span> <span id="toastText" data-i18n="toast">Скопировано в буфер!</span>
+  </div>
+
+  <!-- ВЕСЬ ОСНОВНОЙ КОНТЕНТ -->
+  <div id="main-content" class="max-w-md w-full mx-auto z-10 py-4">
+
+    <!-- Аватарка -->
+    <div class="flex justify-center mb-5 animate-fade-up">
+      <div class="relative avatar-float">
+        <div class="avatar-glow"></div>
+        <img src="images/avatar.jpeg" alt="Maria" class="w-32 h-32 md:w-36 md:h-36 object-cover rounded-full border-[3px] border-white/40 relative z-10 shadow-[0_0_30px_rgba(255,153,187,0.3)]">
+      </div>
+    </div>
+
+    <!-- Текстовый блок -->
+    <div class="animate-fade-up delay-100 mb-6 text-center">
+      <p id="greetingText" class="text-pink-300/80 text-sm font-medium mb-1 tracking-wider"></p>
+      <h1 class="text-4xl md:text-5xl font-bold mb-1 drop-shadow-md text-white">Maria</h1>
+      <p class="text-pink-200/90 text-xl md:text-2xl font-light">@pinkguno</p>
+    </div>
+
+    <!-- Описание -->
+    <div class="animate-fade-up delay-200 mb-5">
+      <div class="tilt-card glass-card rounded-3xl p-5 text-center">
+        <div class="tilt-content">
+          <p id="bioText" data-i18n="bio" class="text-white/95 text-base md:text-lg leading-relaxed font-medium">
+            ✨ Gym Rat • Косплеер • Танцор • Стример<br>
+            <span class="text-pink-300/90 text-sm font-normal mt-1 block">Спасибо за поддержку моего творчества 💖</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Галерея -->
+    <div class="animate-fade-up delay-300 mb-6">
+      <div class="flex justify-between items-end mb-3 ml-2 pr-2">
+        <p id="portfolioTitle" data-i18n="portfolio" class="text-pink-300/60 text-xs tracking-[0.2em] font-semibold uppercase">Портфолио</p>
+        <span class="text-pink-400/50 text-[10px] animate-pulse">
+          <span id="swipeText" data-i18n="swipe">листай</span> <i class="fa-solid fa-arrow-right-long ml-1"></i>
+        </span>
+      </div>
+      
+      <div class="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory px-1">
+        
+        <!-- Фото 1 -->
+        <div class="snap-center shrink-0 w-36 h-48 md:w-40 md:h-52 glass-card p-1.5 rounded-2xl relative group overflow-hidden">
+          <div class="w-full h-full rounded-xl overflow-hidden relative">
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors z-10"></div>
+            <img src="images/cosplay1.jpeg" alt="Cosplay 1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          </div>
+        </div>
+
+        <!-- Фото 2 -->
+        <div class="snap-center shrink-0 w-36 h-48 md:w-40 md:h-52 glass-card p-1.5 rounded-2xl relative group overflow-hidden">
+          <div class="w-full h-full rounded-xl overflow-hidden relative">
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors z-10"></div>
+            <img src="images/cosplay2.jpeg" alt="Cosplay 2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          </div>
+        </div>
+
+        <!-- Фото 3 -->
+        <div class="snap-center shrink-0 w-36 h-48 md:w-40 md:h-52 glass-card p-1.5 rounded-2xl relative group overflow-hidden">
+          <div class="w-full h-full rounded-xl overflow-hidden relative">
+            <div class="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors z-10"></div>
+            <img src="images/cosplay3.jpeg" alt="Cosplay 3" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+          </div>
+        </div>
+
+        <a href="https://instagram.com/pinkguno" target="_blank" class="snap-center shrink-0 w-36 h-48 md:w-40 md:h-52 glass-card rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-white/10 transition-colors group">
+          <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-arrow-right text-pink-300"></i>
+          </div>
+          <span id="morePhotosText" data-i18n="morePhotos" class="text-pink-200/90 text-sm font-medium">Больше фото</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Кнопка Почты -->
+    <div class="animate-fade-up delay-400">
+      <button onclick="copyEmail(this, 'pinkguno.collab@gmail.com')" 
+              class="tilt-card w-full glass-card hover:bg-white/10 hover:border-pink-300/40 active:scale-[0.98] rounded-3xl p-5 mb-6 text-center block group">
+        <div class="tilt-content">
+          <p id="businessTitle" data-i18n="businessTitle" class="text-pink-300/80 text-xs tracking-wider mb-2 uppercase font-semibold">💼 Сотрудничество и реклама</p>
+          <div class="flex items-center justify-center gap-2.5 text-white/90">
+            <i id="emailIcon" class="fa-solid fa-envelope text-base transition-transform group-hover:scale-110 group-hover:text-pink-300"></i>
+            <span class="font-medium text-base" id="emailText">pinkguno.collab@gmail.com</span>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Кнопки поддержки -->
+    <div class="mb-8 space-y-4 animate-fade-up delay-500">
+      <a href="https://www.patreon.com/cw/pinkguno" target="_blank" 
+         class="tilt-card shimmer-btn flex items-center gap-4 bg-gradient-to-r from-pink-500/10 to-purple-500/10 hover:from-pink-500/20 hover:to-purple-500/20 border border-white/20 active:scale-[0.98] rounded-3xl px-6 py-4.5">
+        <div class="tilt-content flex items-center gap-4 w-full">
+          <i class="fa-brands fa-patreon text-3xl text-pink-300"></i>
+          <span class="font-semibold text-lg text-white">Patreon</span>
+        </div>
+      </a>
+      <a href="https://boosty.to/pinkguno" target="_blank"
+         class="tilt-card glass-card flex items-center gap-4 bg-gradient-to-r from-pink-400/10 to-rose-400/10 hover:from-pink-400/20 hover:to-rose-400/20 border border-white/20 active:scale-[0.98] rounded-3xl px-6 py-4.5">
+        <div class="tilt-content flex items-center gap-4 w-full">
+          <i class="fa-solid fa-heart text-3xl text-rose-300"></i>
+          <span class="font-semibold text-lg text-white">Boosty</span>
+        </div>
+      </a>
+      <a href="https://www.donationalerts.com/r/lack_of_sleep_" target="_blank" 
+         class="tilt-card shimmer-btn flex items-center gap-4 bg-gradient-to-r from-orange-500/10 to-amber-500/10 hover:from-orange-500/20 hover:to-amber-500/20 border border-orange-500/20 active:scale-[0.98] rounded-3xl px-6 py-4.5">
+        <div class="tilt-content flex items-center gap-4 w-full">
+          <i class="fa-solid fa-coins text-3xl text-orange-400"></i>
+          <span class="font-semibold text-lg text-white">DonationAlerts</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Иконки соцсетей -->
+    <div class="mb-6 animate-fade-up" style="animation-delay: 0.6s;">
+      <div class="flex flex-wrap justify-center gap-3.5">
+        <a href="https://www.twitch.tv/pinkgunoofficial" target="_blank" class="w-14 h-14 flex items-center justify-center glass-card hover:bg-[#9146FF]/30 rounded-2xl text-xl transition-all duration-300 hover:-translate-y-1.5"><i class="fa-brands fa-twitch text-white"></i></a>
+        <a href="https://www.tiktok.com/@pinkguno" target="_blank" class="w-14 h-14 flex items-center justify-center glass-card hover:bg-white/20 rounded-2xl text-xl transition-all duration-300 hover:-translate-y-1.5"><i class="fa-brands fa-tiktok text-white"></i></a>
+        <a href="https://www.instagram.com/pinkguno/" target="_blank" class="w-14 h-14 flex items-center justify-center glass-card hover:bg-[#E1306C]/30 rounded-2xl text-xl transition-all duration-300 hover:-translate-y-1.5"><i class="fa-brands fa-instagram text-white"></i></a>
+        <a href="https://t.me/pinkguno" target="_blank" class="w-14 h-14 flex items-center justify-center glass-card hover:bg-[#0088cc]/30 rounded-2xl text-xl transition-all duration-300 hover:-translate-y-1.5"><i class="fa-brands fa-telegram text-white"></i></a>
+        <a href="https://m.vk.com/pink.guno" target="_blank" class="w-14 h-14 flex items-center justify-center glass-card hover:bg-[#0077FF]/30 rounded-2xl text-xl transition-all duration-300 hover:-translate-y-1.5"><i class="fa-brands fa-vk text-white"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const preloader = document.getElementById('preloader');
+        const mainContent = document.getElementById('main-content');
+        
+        preloader.style.opacity = '0';
+        preloader.style.visibility = 'hidden';
+        mainContent.classList.add('loaded');
+        setTimeout(() => preloader.remove(), 1000);
+      }, 500); 
+    });
+
+    const translations = {
+      ru: {
+        loading: 'Загрузка',
+        bio: '✨ Gym Rat • Косплеер • Танцор • Стример<br><span class="text-pink-300/90 text-sm font-normal mt-1 block">Спасибо за поддержку моего творчества 💖</span>',
+        portfolio: 'Портфолио',
+        swipe: 'листай',
+        morePhotos: 'Больше фото',
+        businessTitle: '💼 Сотрудничество и реклама',
+        toast: 'Скопировано в буфер!',
+        toastSuccess: 'Успешно скопировано!',
+        greetings: { morning: 'Доброе утро 🌸', afternoon: 'Добрый день ✨', evening: 'Уютного вечера 🌙', night: 'Сладких снов 💫' }
+      },
+      en: {
+        loading: 'Loading',
+        bio: '✨ Gym Rat • Cosplayer • Dancer • Streamer<br><span class="text-pink-300/90 text-sm font-normal mt-1 block">Thank you for supporting my work 💖</span>',
+        portfolio: 'Portfolio',
+        swipe: 'swipe',
+        morePhotos: 'More photos',
+        businessTitle: '💼 Business Inquiries',
+        toast: 'Copied to clipboard!',
+        toastSuccess: 'Successfully copied!',
+        greetings: { morning: 'Good morning 🌸', afternoon: 'Good afternoon ✨', evening: 'Cozy evening 🌙', night: 'Sweet dreams 💫' }
+      }
+    };
+
+    const userLanguage = navigator.language || navigator.userLanguage;
+    const currentLang = userLanguage.startsWith('ru') ? 'ru' : 'en';
+
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+      const translationKey = element.getAttribute('data-i18n');
+      if (translations[currentLang] && translations[currentLang][translationKey]) {
+        element.innerHTML = translations[currentLang][translationKey];
+      }
+    });
+
+    const hour = new Date().getHours();
+    const greetingEl = document.getElementById('greetingText');
+    const greets = translations[currentLang].greetings;
+
+    if (hour >= 5 && hour < 12) greetingEl.textContent = greets.morning;
+    else if (hour >= 12 && hour < 18) greetingEl.textContent = greets.afternoon;
+    else if (hour >= 18 && hour < 23) greetingEl.textContent = greets.evening;
+    else greetingEl.textContent = greets.night;
+
+    function createSakura() {
+      const activePetals = document.querySelectorAll('.sakura');
+      if (activePetals.length > 14) return; 
+      const sakura = document.createElement('div');
+      sakura.className = 'sakura';
+      sakura.textContent = '🌸';
+      sakura.style.left = Math.random() * 100 + 'vw';
+      sakura.style.animationDuration = (Math.random() * 8 + 14) + 's';
+      sakura.style.fontSize = (Math.random() * 5 + 12) + 'px';
+      sakura.style.opacity = Math.random() * 0.4 + 0.4;
+      document.getElementById('sakuraContainer').appendChild(sakura);
+      setTimeout(() => sakura.remove(), 22000);
+    }
+    setInterval(createSakura, 1300);
+    for (let i = 0; i < 4; i++) createSakura();
+
+    function copyEmail(buttonElement, email) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      
+      const icon = document.getElementById('emailIcon');
+      const text = document.getElementById('emailText');
+      
+      icon.className = 'fa-solid fa-check text-green-400 scale-125 transition-all';
+      text.textContent = translations[currentLang].toastSuccess;
+      text.classList.add('text-green-300');
+      
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        icon.className = 'fa-solid fa-envelope text-base transition-transform group-hover:scale-110 group-hover:text-pink-300';
+        text.textContent = email;
+        text.classList.remove('text-green-300');
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    const tiltElements = document.querySelectorAll('.tilt-card');
+    tiltElements.forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left; 
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -8;
+        const rotateY = ((x - centerX) / centerX) * 8; 
+        el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+      });
+    });
+  </script>
+</body>
+</html>
